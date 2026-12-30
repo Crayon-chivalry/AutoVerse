@@ -32,7 +32,7 @@ class LauncherDeviceTest {
                 assertEquals(ctx.packageName+brand.aliasName(),entry.activityInfo.name)
                 val title=entry.loadLabel(pm).toString()
                 assertEquals(ctx.getString(brand.label),title)
-                val x=160+(i%4)*320+if(i>=4)160 else 0
+                val x=160+(i%4)*320
                 val y=118+(i/4)*278
                 entry.loadIcon(pm).apply {
                     setBounds(x-80,y-80,x+80,y+80)
@@ -40,7 +40,7 @@ class LauncherDeviceTest {
                 }
                 canvas.drawText(title,x.toFloat(),y+133f,paint)
             }
-            File(ctx.getExternalFilesDir(null),"launcher-grid.png").outputStream().use {
+            File(ctx.filesDir,"launcher-grid.png").outputStream().use {
                 bmp.compress(Bitmap.CompressFormat.PNG,100,it)
             }
         } finally {

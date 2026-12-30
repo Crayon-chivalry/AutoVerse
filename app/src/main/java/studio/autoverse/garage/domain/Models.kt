@@ -7,37 +7,61 @@ import kotlin.math.roundToInt
 
 enum class Brand(val cn:String,val title:String,val accent:Long) {
     BYD("比亚迪","BYD",0xFF067F91), MERCEDES("奔驰","Mercedes-Benz",0xFF18334C),
-    BMW("宝马","BMW",0xFF1252C2), AUDI("奥迪","Audi",0xFF242629), XIAOMI("小米","Xiaomi EV",0xFF141723)
+    BMW("宝马","BMW",0xFF1252C2), AUDI("奥迪","Audi",0xFF242629), XIAOMI("小米","Xiaomi EV",0xFF141723),
+    CHERY("奇瑞汽车","CHERY",0xFF409ED3)
 }
 enum class Power(val label:String){ EV("纯电"), GAS("燃油"), PHEV("插电混动") }
 data class CarModel(
     val id:String, val brand:Brand, val name:String, val trim:String, val body:String,
     val power:Power, val electricKm:Int, val gasKm:Int, val consumption:Double,
-    val roof:Boolean=true, val ventilated:Boolean=true, val year:Int=2024
+    val roof:Boolean=true, val ventilated:Boolean=true, val year:Int?=null
 )
 object BrandRepository {
     // Fictional metrics, not homologated vehicle specifications.
     val all=listOf(
         CarModel("byd0",Brand.BYD,"汉 EV","荣耀版 715KM","轿车",Power.EV,715,0,14.8),
         CarModel("byd1",Brand.BYD,"唐 DM-i","荣耀版 112KM","SUV",Power.PHEV,112,1040,5.8),
-        CarModel("benz0",Brand.MERCEDES,"S 级","S 450 L 4MATIC","轿车",Power.GAS,0,820,9.1),
-        CarModel("benz1",Brand.MERCEDES,"EQS","EQS 450+","轿车",Power.EV,810,0,17.2),
         CarModel("bmw0",Brand.BMW,"i7","xDrive60L","轿车",Power.EV,650,0,19.1,roof=false),
         CarModel("bmw1",Brand.BMW,"X5","xDrive40Li","SUV",Power.GAS,0,860,9.6),
         CarModel("audi0",Brand.AUDI,"A6L","45 TFSI quattro","轿车",Power.GAS,0,1122,7.8,ventilated=false),
-        CarModel("audi1",Brand.AUDI,"e-tron GT","quattro","轿跑",Power.EV,480,0,20.3,roof=false),
         CarModel("ocean",Brand.BYD,"宋 PLUS EV","海洋系列","SUV",Power.EV,605,0,15.2),
         CarModel("maybach",Brand.MERCEDES,"迈巴赫 S 480","S 480 4MATIC","轿车",Power.GAS,0,496,10.6),
-        CarModel("su7",Brand.XIAOMI,"Xiaomi SU7","SU7","轿跑",Power.EV,542,0,14.1)
+        CarModel("su7",Brand.XIAOMI,"Xiaomi SU7","SU7","轿跑",Power.EV,542,0,14.1),
+        CarModel("s680",Brand.MERCEDES,"迈巴赫 S 680","S 680 4MATIC","轿车",Power.GAS,0,788,12.4),
+        CarModel("e300l",Brand.MERCEDES,"E 300 L","长轴距豪华型","轿车",Power.GAS,0,892,7.4),
+        CarModel("horch",Brand.AUDI,"A8L 霍希","Horch 创始人版","轿车",Power.GAS,0,910,9.4),
+        CarModel("rs7",Brand.AUDI,"RS 7","Sportback quattro","轿跑",Power.GAS,0,763,11.9),
+        CarModel("arrizoPro",Brand.CHERY,"艾瑞泽8 PRO","PRO","轿车",Power.GAS,0,869,7.3,year=2027),
+        CarModel("arrizo",Brand.CHERY,"艾瑞泽8","1.6T","轿车",Power.GAS,0,881,7.0)
     )
     fun get(id:String)=all.first { it.id==id }
     fun create(model:CarModel):Vehicle {
-        val n=all.indexOf(model)
+        val (level,km)=when(model.id){
+            "byd0" -> 82 to 12860
+            "byd1" -> 76 to 6923
+            "bmw0" -> 72 to 5621
+            "bmw1" -> 73 to 9218
+            "audi0" -> 74 to 12172
+            "ocean" -> 83 to 6230
+            "maybach" -> 27 to 3462
+            "su7" -> 83 to 987
+            "s680" -> 62 to 4423
+            "e300l" -> 70 to 7106
+            "horch" -> 79 to 8656
+            "rs7" -> 68 to 3551
+            "arrizoPro" -> 45 to 4583
+            "arrizo" -> 53 to 3096
+            else -> error("Missing defaults for "+model.id)
+        }
         return Vehicle(modelId=model.id,nickname=if(model.id=="ocean")"汪汪警长" else model.name,
-            battery=if(model.electricKm>0) listOf(82,76,0,89,72,0,0,84,83,0,83)[n] else null,
-            fuel=if(model.gasKm>0) listOf(0,81,62,0,0,73,74,0,0,27,0)[n] else null,
-            mileage=listOf(12860,6923,18570,8651,5621,9218,12172,4832,6230,3462,987)[n],temp=if(model.id=="su7")25 else 23)
+            battery=level.takeIf{model.electricKm>0},
+            fuel=if(model.power==Power.PHEV)81 else level.takeIf{model.gasKm>0},
+            mileage=km,temp=when(model.brand){Brand.XIAOMI->25;Brand.CHERY->22;else->23})
     }
+
+    // Keep retired rows intact for upgrades, but never resolve their missing model or assets.
+    private val activeIds=all.map{it.id}.toSet()
+    fun visible(cars:List<Vehicle>)=cars.filter{it.modelId in activeIds}
 }
 
 @Entity(tableName="vehicles")

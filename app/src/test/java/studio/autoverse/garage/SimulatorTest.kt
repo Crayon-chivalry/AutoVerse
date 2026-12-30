@@ -6,9 +6,22 @@ import org.junit.Test
 class SimulatorTest {
     private val han=BrandRepository.create(BrandRepository.all.first())
     private fun Vehicle.doIt(c:Cmd,n:Int=0)=VehicleSimulator.apply(this,c,n)
-    @Test fun catalogHasElevenModelsAcrossFiveBrands(){
-        assertEquals(11,BrandRepository.all.map{it.id}.distinct().size)
+    @Test fun catalogHasFourteenModelsAcrossSixBrands(){
+        assertEquals(14,BrandRepository.all.map{it.id}.distinct().size)
         Brand.entries.forEach{b->assertTrue(BrandRepository.all.count{it.brand==b}>=1)}
+    }
+    @Test fun retiredIdsAreHiddenBeforeResolvingModel(){
+        val old=listOf("benz0","benz1","audi1").map{han.copy(modelId=it)}
+        assertEquals(listOf(han),BrandRepository.visible(old+han))
+        assertTrue(BrandRepository.visible(old).isEmpty())
+        assertEquals(6,Brand.entries.size)
+        assertEquals("E 300 L",BrandRepository.get("e300l").name)
+        val pro=BrandRepository.create(defaultCar(Brand.CHERY))
+        assertEquals("arrizoPro",pro.modelId)
+        assertEquals(2027,pro.model.year)
+        assertNull(BrandRepository.get("horch").year)
+        assertEquals(391,pro.range)
+        assertEquals(22,pro.temp)
     }
     @Test fun independentIdsAndLogs(){
         assertNotEquals(han.id,BrandRepository.create(han.model).id)

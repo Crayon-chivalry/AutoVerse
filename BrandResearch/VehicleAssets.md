@@ -42,3 +42,20 @@ Use case: product-mockup. Deliver ONE panoramic 2:1 transparent PNG sprite sheet
 - `su7` 对应银色 Xiaomi SU7，带黑色全景车顶。
 
 两款车均为 AI 生成的透明背景图片，后缀 `_0` 表示左前侧视图，`_1` 表示左侧视图。
+
+## 1.4 新增车型
+
+本版新增 6 组 AI 生成的双视角车辆图，前侧图以 `_0.png` 结尾，侧面图以 `_1.png` 结尾。渲染图的铭牌、轮毂和车身细节可能与实车有差异。
+
+| 文件前缀 | 车型 |
+| --- | --- |
+| arrizoPro | 2027 款奇瑞艾瑞泽8 PRO |
+| arrizo | 奇瑞艾瑞泽8 |
+| s680 | 梅赛德斯-迈巴赫 S 680 |
+| e300l | 梅赛德斯-奔驰 E 300 L |
+| horch | 奥迪 A8L 霍希创始人版 |
+| rs7 | 奥迪 RS 7 |
+
+奇瑞的地图为本地矢量图 `app/src/main/res/drawable/chery_street.xml`。远山、渐变背景及控车图标由 Compose 绘制。
+
+艾瑞泽8 PRO 的年款及六边形格栅以提供的 2027 款车型图为依据。霍希参考了[奥迪中国 A8L Horch 创始人版](https://www.audichina.cn/zh/models/a/a8/a8l_horch.html)及实车照片，重点调整了竖向镀铬格栅、银色后视镜和抛光轮毂。未确认年款的车型不显示年份。

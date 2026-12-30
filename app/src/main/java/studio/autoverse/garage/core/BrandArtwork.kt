@@ -155,13 +155,13 @@ private val redMark=Color(0xFFD71946)
         Brand.BYD->listOf("","","海洋","","")
         Brand.AUDI->listOf("发现","服务","爱车","商城","我的")
         Brand.BMW->listOf("车辆","地图","商城","探索","我的")
-        Brand.XIAOMI,Brand.MERCEDES->listOf("车辆","地图","服务","商城","我的")
+        Brand.CHERY,Brand.XIAOMI,Brand.MERCEDES->listOf("车辆","地图","服务","商城","我的")
     }
     val glyphs=with(Icons.Outlined){when(b){
         Brand.BYD->listOf(Explore,ShoppingBag,DirectionsCar,BookmarkBorder,PersonOutline)
         Brand.AUDI->listOf(Home,FavoriteBorder,DirectionsCar,ShoppingBag,PersonOutline)
         Brand.BMW->listOf(DirectionsCar,Map,ShoppingBag,Explore,PersonOutline)
-        Brand.XIAOMI,Brand.MERCEDES->listOf(DirectionsCar,Map,Build,ShoppingBag,PersonOutline)
+        Brand.CHERY,Brand.XIAOMI,Brand.MERCEDES->listOf(DirectionsCar,Map,Build,ShoppingBag,PersonOutline)
     }}
     val selected=if(audi||ocean)2 else 0
     Row(Modifier.fillMaxWidth().pointerInput(Unit){
@@ -173,7 +173,7 @@ private val redMark=Color(0xFFD71946)
         glyphs.forEachIndexed{i,icon->
             val col=if(i!=selected)neutral else when(b){
                 Brand.BMW->Blue
-                Brand.XIAOMI,Brand.MERCEDES->White
+                Brand.CHERY,Brand.XIAOMI,Brand.MERCEDES->White
                 Brand.BYD->Color(0xFF009FCE)
                 Brand.AUDI->Color.Black
             }

@@ -1,3 +1,25 @@
+# AutoVerse 1.4.1 · 验证记录
+
+- 调试构建与 APK 签名校验通过，versionCode 为 8。签名与 1.4.0 一致。
+- 12 项 JVM 单元测试均通过，新增测试覆盖车牌位置缩放、居中、侧视图及其他车型排除逻辑。
+- Android 15 虚拟设备上的 FrontPlateDeviceTest 通过。测试使用实际 CarImage 组件绘制两款车，对前牌横向取样并确认像素为白色。[查看渲染结果](Screenshots/chery-plates.png)
+- 白牌在车身着色之后绘制。原始 PNG 保留原样，更换素材时应同步更新 Elements.kt 中的车牌坐标。本次仅回归车牌相关组件，未在实体手机上验证。
+- 调试 APK SHA-256 为 2010EF82D21B16A9CD0F21F919C94802E090ABB2CB3D8D73FAE39D9FF1C466A0
+
+---
+
+# AutoVerse 1.4.0 · 验证记录
+
+- 版本 1.4.0，versionCode 7。已完成调试构建和 APK 签名验证。已逐一核对安装包内 14 款车型的 28 张图与源码中的 PNG 文件。
+- 10 项 JVM 单元测试全部通过，覆盖车型目录、旧车型过滤、2027 款艾瑞泽8 PRO 初始状态、车辆控制和桌面入口切换。
+- Android 15 虚拟设备已通过 LauncherDeviceTest。逐一切换全部 8 套入口，检查当前只有一个启动项，核对名称并恢复初始入口。[查看系统读取的图标](Screenshots/launcher-grid.png)
+- 更新车图之前，奇瑞首页定位文字的保存、重新选择后读取、恢复默认均通过了设备测试。[早期首页](Screenshots/chery-home.png)及[早期设置页](Screenshots/chery-settings.png)仅展示布局，车图以新版 README 为准。
+- 最终 APK 在 Android 15 虚拟设备冷启动成功。设备在截图时多次断开，未完成新版定位设置和全部新增车型的界面回归。
+- 没有在实体手机上验证各厂商桌面的遮罩、缓存刷新或快捷方式位置。车辆图片为参考渲染，未对每个配置和年款进行实车核验。
+- 调试 APK SHA-256 为 65FD7DD9DA0E0E1C89169DE81206829C1AE83F4E00E22AB4D732C4C9ECE9E48F
+
+---
+
 # AutoVerse 1.3.1 · 验证记录
 
 - 版本 1.3.1，versionCode 6。包名及调试签名与 1.2.1 一致。

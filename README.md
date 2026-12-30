@@ -1,12 +1,25 @@
 # AutoVerse · 多品牌 Android 车库
 
-用 Kotlin 和 Jetpack Compose 开发的离线车库，收录比亚迪、奥迪、奔驰、宝马、小米 5 个品牌的 11 款车型。选择品牌即可进入对应的车辆首页，切换车身视角、查看车况，或试用门锁、空调等功能。
+用 Kotlin 和 Jetpack Compose 开发的离线车库，收录比亚迪、奥迪、奔驰、宝马、小米和奇瑞 6 个品牌的 14 款车型。选择品牌即可进入对应的车辆首页，切换车身视角、查看车况，或试用门锁、空调等功能。
 
 | 奔驰 · 迈巴赫 S 480（微调前） | 小米 · SU7 |
 | :---: | :---: |
 | ![奔驰首页](Screenshots/maybach.png) | ![小米首页](Screenshots/su7.png) |
 
 > AutoVerse 是非官方的界面与交互演示项目。无需登录，车辆状态、行程和位置均为本地示例数据。应用未接入厂商服务，无法读取或控制真实车辆。
+
+## 新增车型预览
+
+| 2027 款艾瑞泽8 PRO 与艾瑞泽8 | 奥迪 A8L 霍希创始人版 |
+| :---: | :---: |
+| ![艾瑞泽8 PRO 和艾瑞泽8 白色前牌](Screenshots/chery-plates.png) | ![A8L 霍希前侧](app/src/main/assets/vehicles/horch_0.png) |
+| ![艾瑞泽8 PRO 侧面](app/src/main/assets/vehicles/arrizoPro_1.png) | ![A8L 霍希侧面](app/src/main/assets/vehicles/horch_1.png) |
+
+## 奇瑞汽车与停车位置
+
+艾瑞泽8 PRO 和艾瑞泽8 的前车牌均显示为纯白空牌，切换车漆后保持白色。车辆档案里填写的车牌号只用于车库信息。
+
+首次选择奇瑞汽车会打开 2027 款艾瑞泽8 PRO。点击奇瑞或奥迪首页右上角的六边形，输入地址并保存。地址按车辆单独保存，支持恢复默认。奇瑞使用随应用打包的静态街道图，修改文字不会移动图钉或请求定位权限。奔驰的位置卡片仍保持隐藏。
 
 ## 桌面图标与名称
 
@@ -16,6 +29,7 @@
 
 | 当前车辆 | 桌面名称 |
 | --- | --- |
+| 奇瑞 | 奇瑞汽车（红底白色车标和 CHERY 字标） |
 | 小米 | 小米汽车 |
 | 奔驰 | 梅赛德斯-奔驰 |
 | 宝马 | My BMW |
@@ -29,10 +43,13 @@
 | 品牌 | 首次进入的车型 | 车库可添加的其他车型 |
 | --- | --- | --- |
 | [比亚迪](Screenshots/ocean.png) | 宋 PLUS EV | 汉 EV、唐 DM-i |
-| [奥迪](Screenshots/audi0.png) | A6L | e-tron GT |
-| [奔驰](Screenshots/maybach.png) | 迈巴赫 S 480 | S 级、EQS |
+| [奥迪](Screenshots/audi0.png) | A6L | A8L 霍希、RS 7 |
+| [奔驰](Screenshots/maybach.png) | 迈巴赫 S 480 | 迈巴赫 S 680、E 300 L |
+| [奇瑞](Screenshots/chery-plates.png) | 2027 款艾瑞泽8 PRO | 艾瑞泽8 |
 | [小米](Screenshots/su7.png) | Xiaomi SU7 | — |
 | [宝马](Screenshots/bmw0.png) | i7 | X5 |
+
+1.4 版移除了普通奔驰 S 级、EQS 和奥迪 e-tron GT。这些车型的旧记录保留在本地数据库中，不在车库显示。如上次选择的车辆已下架，启动时会切换到车库中仍可用的车辆。
 
 ## 上手体验
 
@@ -41,7 +58,7 @@
 3. **查看车况**。解锁后打开车门，再进入车况页查看变化。重新上锁前，需要关闭动力、车门和后备箱。
 4. **管理车库**。在车辆首页使用系统返回手势，回到品牌选择页。点击右上角「我的车库」→「添加车辆」选择车型。车库支持编辑昵称、车牌和车身颜色，也可将常用车辆置顶。即使是同款车，每辆车也会独立保存状态。
 
-| 品牌选择 | 我的车库 | 空调控制 | 车辆状态 |
+| 品牌选择（早期版本） | 我的车库（早期版本） | 空调控制 | 车辆状态 |
 | :---: | :---: | :---: | :---: |
 | ![品牌选择页](Screenshots/brands.png) | ![车库中的四辆车](Screenshots/garage.png) | ![比亚迪空调控制页](Screenshots/climate.png) | ![奥迪车辆状态页](Screenshots/status.png) |
 
@@ -51,7 +68,7 @@
 
 ## 本地运行
 
-当前版本为 **1.3.1**，支持 Android 8.0（API 26）及以上。准备好 JDK 17、Android SDK Platform 34 和 Build Tools 34.0.0。项目自带 Gradle 8.9 Wrapper，首次同步需要联网下载依赖。
+当前版本为 **1.4.1**，支持 Android 8.0（API 26）及以上。准备好 JDK 17、Android SDK Platform 34 和 Build Tools 34.0.0。项目自带 Gradle 8.9 Wrapper，首次同步需要联网下载依赖。
 
 使用 Android Studio 打开包含 `settings.gradle` 的项目根目录，等待同步完成，选择设备后运行 `app`。也可以配置 `ANDROID_HOME` 或在本地 `local.properties` 中设置 `sdk.dir`，然后在项目根目录执行以下命令。
 
@@ -71,7 +88,7 @@ sh ./gradlew :app:assembleDebug :app:testDebugUnitTest
 
 ### 测试
 
-上述命令同时运行 JVM 单元测试。1.3.1 版已通过 9 项单元测试。完整的自动化界面测试尚未跑完，详见[验证记录](Verification.md)。
+上述命令同时运行 JVM 单元测试。1.4.1 版已通过 12 项单元测试。完整的自动化界面测试尚未跑完，详见[验证记录](Verification.md)。
 
 如需运行设备测试，请仅连接专用测试设备，再执行 `:app:connectedDebugAndroidTest` 任务。测试会向车库写入示例车辆并保存截图。
 
@@ -82,7 +99,7 @@ sh ./gradlew :app:assembleDebug :app:testDebugUnitTest
 | 位置 | 职责 |
 | --- | --- |
 | [MainActivity.kt](app/src/main/java/studio/autoverse/garage/MainActivity.kt) | 应用入口、页面导航与品牌主题 |
-| [brandui](app/src/main/java/studio/autoverse/garage/brandui) | 五个品牌的首页与详情页，奔驰和小米共用车况、车控及空调布局 |
+| [brandui](app/src/main/java/studio/autoverse/garage/brandui) | 六个品牌的首页与详情页，奔驰和小米共用车况、车控及空调布局 |
 | [core](app/src/main/java/studio/autoverse/garage/core) | 品牌界面注册表与共用组件 |
 | [feature](app/src/main/java/studio/autoverse/garage/feature) | 车库管理、车型选择、车辆档案与行程 |
 | [domain](app/src/main/java/studio/autoverse/garage/domain) | 车型目录、车控条件与车辆状态变化规则 |

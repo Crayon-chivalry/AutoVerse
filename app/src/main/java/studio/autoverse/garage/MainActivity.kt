@@ -100,11 +100,12 @@ val app @Composable get()=LocalSession.current
             val outer=if(page!=Page.HOME)palette.bg else when(brand){
                 Brand.BYD->Color(0xFF98D3EC)
                 Brand.MERCEDES->Color(0xFF1D2236)
+                Brand.CHERY->Color(0xFFBBC3EF)
                 Brand.XIAOMI->Color(0xFF070D24)
                 Brand.AUDI->Color(0xFFE9E9E9)
                 else->palette.bg
             }
-            Box(Modifier.fillMaxSize().background(if(brand==Brand.MERCEDES && page==Page.HOME) Brush.verticalGradient(0f to outer,.025f to Color(0xFF22273D),.06f to Color(0xFF22273D),.96f to White,1f to White) else Brush.verticalGradient(listOf(outer,palette.bg))),contentAlignment=Alignment.TopCenter){
+            Box(Modifier.fillMaxSize().background(if(brand==Brand.MERCEDES && page==Page.HOME) Brush.verticalGradient(0f to outer,.025f to Color(0xFF22273D),.06f to Color(0xFF22273D),.96f to White,1f to White) else if(brand==Brand.CHERY && page==Page.HOME) Brush.verticalGradient(0f to outer,.065f to Color(0xFFCAD0F2),.88f to White,1f to White) else Brush.verticalGradient(listOf(outer,palette.bg))),contentAlignment=Alignment.TopCenter){
                 Box(Modifier.fillMaxSize().navigationBarsPadding().imePadding().displayCutoutPadding().statusBarsPadding()
                     .background(palette.bg),contentAlignment=Alignment.TopCenter){
                     NavHost(nav,startDestination=start,modifier=Modifier.widthIn(max=610.dp).fillMaxSize(),

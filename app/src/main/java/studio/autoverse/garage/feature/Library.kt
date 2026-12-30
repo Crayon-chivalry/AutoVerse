@@ -28,6 +28,7 @@ import coil.compose.AsyncImage
 
 @Composable fun Emblem(b:Brand,ink:Color=Ink){
     if(b==Brand.BYD) Txt("BYD",17,ink,FontWeight.Black,tracking=1.2f)
+    else if(b==Brand.CHERY) Image(androidx.compose.ui.res.painterResource(R.drawable.av_chery),null,Modifier.size(31.dp))
     else if(b==Brand.XIAOMI) Txt("mi",20,White,Bold,Modifier.background(Color(0xFFFF6900),RoundedCornerShape(8.dp)).padding(horizontal=5.dp))
     else Canvas(Modifier.size(if(b==Brand.AUDI)49.dp else 27.dp,27.dp)){
         val h=size.height
@@ -53,7 +54,7 @@ import coil.compose.AsyncImage
         }
     }
 }
-val tints=listOf(Color(0xFFB2E3E4),Color(0xFFB5C4D8),Color(0xFFAECFF5),Color(0xFFE3D4CA),Color(0xFFF2CBB7))
+val tints=listOf(Color(0xFFB2E3E4),Color(0xFFB5C4D8),Color(0xFFAECFF5),Color(0xFFE3D4CA),Color(0xFFF2CBB7),Color(0xFFE2DFEF))
 
 fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b==Brand.MERCEDES) BrandRepository.get("maybach") else BrandRepository.all.first{it.brand==b}
 
@@ -107,7 +108,7 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b=
                         Txt(m.name,23,Ink,Bold,Modifier.weight(1f))
                         Txt(m.power.label,13,Color(b.accent),Medium,Modifier.background(White.copy(.85f),CircleShape).padding(horizontal=12.dp,vertical=5.dp))
                     }
-                    Txt("${m.year} 款  ·  ${m.trim}  ·  ${m.body}",13,Muted)
+                    Txt("${m.year?.let { "$it 款  ·  " }.orEmpty()}${m.trim}  ·  ${m.body}",13,Muted)
                     CarImage(m,Modifier.align(Alignment.CenterHorizontally).fillMaxWidth(.93f).aspectRatio(2f))
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         Txt("${m.electricKm+m.gasKm} km 满续航",12,Muted,mod=Modifier.weight(1f))
@@ -202,7 +203,7 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b=
         CarImage(v.model,Modifier.fillMaxWidth().aspectRatio(2f),paint,v.side)
         Panel{
             Txt(v.brand.cn+" "+v.model.name,20,sk.fg,Bold)
-            Txt("${v.model.year} 款 · ${v.model.trim} · ${v.model.power.label}",13,sk.dim)
+            Txt("${v.model.year?.let { "$it 款 · " }.orEmpty()}${v.model.trim} · ${v.model.power.label}",13,sk.dim)
             Gap(18);Txt("车身颜色 · "+paints[paint],14,sk.dim)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
                 listOf(0xFFE2E4E6,0xFF78B4EB,0xFFE2B57E,0xFFE35C64,0xFF535D71).forEachIndexed{i,c->

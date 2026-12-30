@@ -37,7 +37,7 @@ class GarageFlowTest {
         // Allow the asynchronous vehicle asset and RenderThread to finish.
         SystemClock.sleep(1100)
         val device=InstrumentationRegistry.getInstrumentation()
-        val output=File(device.targetContext.getExternalFilesDir(null),"$name.png")
+        val output=File(device.targetContext.filesDir,"$name.png")
         val frame=device.uiAutomation.takeScreenshot()
         output.outputStream().use{frame.compress(Bitmap.CompressFormat.PNG,100,it)}
         frame.recycle()
@@ -47,12 +47,49 @@ class GarageFlowTest {
         waitFor(hasText("选择品牌"))
     }
     private fun checkHome(){
-        waitFor((hasText("更新",substring=true) or hasText("远程控车") or hasText("车内温度")))
+        waitFor((hasText("更新",substring=true) or hasText("远程控车") or hasText("车内温度") or hasText("智能空调")))
         rule.onAllNodesWithContentDescription("我的车库").assertCountEquals(0)
         rule.onAllNodesWithContentDescription("车辆信息").assertCountEquals(0)
     }
+    @Test fun cheryLocation(){
+        waitFor(hasText("选择品牌") or hasText("智能空调") or hasText("更新",substring=true) or hasText("远程控车") or hasText("车内温度"))
+        if(!present(hasText("选择品牌"))) brands()
+        text("奇瑞汽车")
+        waitFor(hasText("智能空调"))
+        screenshot("chery-home")
+        icon("定位设置")
+        waitFor(hasText("定位文字"))
+        screenshot("chery-settings")
+        rule.onNode(hasSetTextAction()).performTextReplacement("滨河路 18 号")
+        text("保存")
+        waitFor(hasText("滨河路 18 号"))
+        brands()
+        text("奇瑞汽车")
+        waitFor(hasText("滨河路 18 号"))
+        icon("定位设置")
+        text("恢复默认")
+        text("保存")
+        waitFor(hasText("安徽省合肥市蜀山区五里墩街道"))
+    }
+
+    @Test fun addedModels(){
+        waitFor(hasText("选择品牌") or hasText("智能空调") or hasText("更新",substring=true) or hasText("远程控车") or hasText("车内温度"))
+        if(!present(hasText("选择品牌"))) brands()
+        text("奇瑞汽车")
+        waitFor(hasText("智能空调"))
+        val manager=rule.runOnIdle {
+            androidx.lifecycle.ViewModelProvider(rule.activity)[GarageManager::class.java]
+        }
+        for (id in listOf("horch","e300l","s680","rs7","arrizo","arrizoPro")) {
+            val model=BrandRepository.get(id)
+            rule.runOnIdle { manager.add(model){} }
+            waitFor(hasContentDescription(model.brand.cn+" "+model.name+" · 前侧"))
+            screenshot(id)
+        }
+    }
+
     @Test fun catalogAndState(){
-        waitFor(hasText("选择品牌") or (hasText("更新",substring=true) or hasText("远程控车") or hasText("车内温度")))
+        waitFor(hasText("选择品牌") or (hasText("更新",substring=true) or hasText("远程控车") or hasText("车内温度") or hasText("智能空调")))
         if(!present(hasText("选择品牌"))) brands()
         screenshot("brands")
         for(b in Brand.entries){
@@ -77,6 +114,7 @@ class GarageFlowTest {
                 icon("空调与座椅")
             } else when(b){
                 Brand.MERCEDES->text("空调设置")
+                Brand.CHERY->text("智能空调")
                 Brand.XIAOMI->text("车内温度")
                 else->text("空调与座椅")
             }
@@ -98,7 +136,7 @@ class GarageFlowTest {
             text("添加车辆")
             text(m.brand.cn)
             waitFor(hasText("选择车型"))
-            if(m.id=="benz1")screenshot("models")
+            if(m.id=="e300l")screenshot("models")
             text(m.name)
             checkHome()
             screenshot(m.id)

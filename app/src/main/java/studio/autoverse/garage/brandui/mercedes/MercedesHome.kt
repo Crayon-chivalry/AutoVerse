@@ -79,7 +79,7 @@ private val coral=Color(0xFFFF8C76)
     val v=a.v
     val title=when{
         v.nickname!=v.model.name->v.nickname
-        v.modelId=="maybach"->"梅赛德斯-迈巴赫 S 480"
+        v.modelId=="maybach" || v.modelId=="s680"->"梅赛德斯-"+v.model.name
         else->"Mercedes-Benz "+v.model.name
     }
     Box(Modifier.fillMaxWidth().height(u*625)){

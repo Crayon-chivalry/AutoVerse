@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 data class Garage(
-    val saicIds:Set<String> = emptySet(),
+    val location:String="",val saicIds:Set<String> = emptySet(),
     val followBrand:Boolean=true,val loaded:Boolean=false,val cars:List<Vehicle> = emptyList(),val selected:String?=null,
     val busy:Cmd?=null,val saving:Boolean=false,val notice:String?=null
 ){
@@ -22,11 +22,17 @@ class GarageManager(app:Application): AndroidViewModel(app){
     private var noticeJob:Job?=null
     init { write { refresh(repo.last()) } }
     private suspend fun refresh(preferred:String?) {
-        val list=repo.cars.list()
+        val list=BrandRepository.visible(repo.cars.list())
         val id=list.find{it.id==preferred}?.id ?: list.firstOrNull()?.id
         repo.choose(id,list.find{it.id==id}?.brand)
-        data.value=data.value.copy(loaded=true,cars=list,selected=id,followBrand=repo.followBrand(),saicIds=repo.saicIds())
+        data.value=data.value.copy(loaded=true,cars=list,selected=id,location=id?.let{repo.location(it)}.orEmpty(),followBrand=repo.followBrand(),saicIds=repo.saicIds())
         syncDesktop()
+    }
+    fun saveLocation(value:String,done:()->Unit)=write(done=done){
+        val v=data.value.current?:return@write
+        val text=value.trim().take(80)
+        repo.saveLocation(v.id,text)
+        data.value=data.value.copy(location=text)
     }
     fun setAudiLabel(v:Vehicle,saic:Boolean)=write{
         require(v.brand==Brand.AUDI)
@@ -109,6 +115,7 @@ class GarageManager(app:Application): AndroidViewModel(app){
     fun select(v:Vehicle,done:()->Unit)=write(done=done){ refresh(v.id) }
     fun delete(v:Vehicle,done:()->Unit)=write(done=done){
         repo.cars.delete(v.id)
+        repo.saveLocation(v.id,"")
         if(v.id in data.value.saicIds) repo.setSaic(v.id,false)
         refresh(data.value.selected)
         inform("已从本机车库移除")

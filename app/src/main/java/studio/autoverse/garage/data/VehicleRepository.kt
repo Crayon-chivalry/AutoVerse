@@ -22,6 +22,13 @@ interface Vehicles {
 abstract class GarageDb: RoomDatabase() { abstract fun vehicles():Vehicles }
 private val Context.selection by preferencesDataStore(name="garage")
 class VehicleRepository(private val context:Context) {
+    private fun locationKey(id:String)=stringPreferencesKey("location_"+id)
+    suspend fun location(id:String)=context.selection.data.first()[locationKey(id)].orEmpty()
+    suspend fun saveLocation(id:String,value:String){
+        context.selection.edit {
+            if(value.isBlank())it.remove(locationKey(id)) else it[locationKey(id)]=value
+        }
+    }
     private val saic=stringSetPreferencesKey("saic_audi_ids")
     suspend fun saicIds()=context.selection.data.first()[saic].orEmpty()
     suspend fun setSaic(id:String,on:Boolean) {

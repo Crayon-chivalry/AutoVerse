@@ -52,6 +52,7 @@ import coil.compose.AsyncImage
                 Column(Modifier.padding(horizontal=20.dp)){
                     Row(Modifier.height(56.dp).fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                         Txt(v.nickname,17,ink,Medium,Modifier.weight(1f),1)
+                        PositionSettings(38.dp)
                     }
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
                         Column(Modifier.clickable{a.go(Page.ENERGY)}){
@@ -124,7 +125,7 @@ import coil.compose.AsyncImage
                     }
                     Column(Modifier.align(Alignment.CenterStart).padding(start=15.dp)){
                         Txt("停车位置",16,ink);Gap(6)
-                        Txt("滨河大道 · 地下停车场 B1",13,Color(0xFF777777))
+                        Txt(a.g.location.ifBlank{"滨河大道 · 地下停车场 B1"},13,Color(0xFF777777),mod=Modifier.fillMaxWidth(.63f),lines=2)
                     }
                 }
                 Gap(15)
