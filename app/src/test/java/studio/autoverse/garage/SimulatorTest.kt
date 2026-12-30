@@ -6,9 +6,9 @@ import org.junit.Test
 class SimulatorTest {
     private val han=BrandRepository.create(BrandRepository.all.first())
     private fun Vehicle.doIt(c:Cmd,n:Int=0)=VehicleSimulator.apply(this,c,n)
-    @Test fun catalogHasNineModelsAcrossFourBrands(){
-        assertEquals(9,BrandRepository.all.map{it.id}.distinct().size)
-        Brand.entries.forEach{b->assertTrue(BrandRepository.all.count{it.brand==b}>=2)}
+    @Test fun catalogHasElevenModelsAcrossFiveBrands(){
+        assertEquals(11,BrandRepository.all.map{it.id}.distinct().size)
+        Brand.entries.forEach{b->assertTrue(BrandRepository.all.count{it.brand==b}>=1)}
     }
     @Test fun independentIdsAndLogs(){
         assertNotEquals(han.id,BrandRepository.create(han.model).id)

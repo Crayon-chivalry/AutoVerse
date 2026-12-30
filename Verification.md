@@ -1,3 +1,30 @@
+# AutoVerse 1.3.1 · 验证记录
+
+- 版本 1.3.1，versionCode 6。包名及调试签名与 1.2.1 一致。
+- 9 项 JVM 单元测试通过。新增用例覆盖 7 种桌面入口之间的 49 种切换组合、恢复默认入口、修复中断状态和按车辆保存奥迪名称。
+- Android 15 虚拟设备上的 LauncherDeviceTest 通过。测试逐一切换入口，向系统查询启动项、核对标签、绘制[图标预览](Screenshots/launcher-grid.png)，最后恢复初始入口。每次查询仅返回一个启动项。
+- 未逐一测试各手机厂商的桌面快捷方式缓存、图标位置和最近任务显示。未在实体手机或 Android 8–12 上进行验证。
+- 调试 APK SHA-256 为 A3725ADD2BF170B437A0702D608749CBF06F68DA83315B065AF34E9741DB77C6
+
+---
+
+# AutoVerse 1.2.1 · 验证记录
+
+- 版本 1.2.1，versionCode 4。重绘奔驰首页、玻璃光带、车身阴影、车控状态灯和底栏。位置卡片保持隐藏。
+- 调试构建成功，6 项 JVM 单元测试通过。在 Android 15 虚拟设备检查了本轮首版的迈巴赫 S 480 的[锁止](Screenshots/maybach.png)和[解锁](Screenshots/maybach-unlocked.png)状态。之后微调了扇叶、留白与底栏下方的卡片位置。虚拟设备离线，未完成微调后的运行复核，所附两张截图为微调前的界面。未做全车型回归或实体手机验证。
+- 调试 APK SHA-256 为 4569F34238C6D9F91015A8284FAE631498AEB716C500C6FA2B7E80117D115FEC
+
+---
+
+# AutoVerse 1.2 · 验证记录
+
+- 版本 1.2.0，versionCode 3。新增奔驰迈巴赫 S 480、小米 SU7，保留原有车型和数据库结构。
+- 调试构建成功，6 项 JVM 单元测试通过。在 Android 15 虚拟设备上检查了[品牌选择](Screenshots/brands.png)、奔驰和[小米](Screenshots/su7.png)。虚拟设备多次离线，未完成 SU7 视角与空调交互复测。本轮未做全车型自动化回归或实体手机验证。
+- 位置卡片固定隐藏，未接入地图。小米的车位、附近充电站和泊车信息为静态示例。
+- 调试 APK SHA-256 为 8F04B3A107C6635BD0D1AD2E4DBD2688D24F99FCFA50999BF6771A26A8E4BAED
+
+---
+
 # AutoVerse 1.1 · 验证记录
 
 - 安装包 AutoVerse-1.1-debug.apk，为 Android 8.0 及以上的本地调试版。包名 studio.autoverse.garage，版本号 1.1.0，versionCode 2。
@@ -19,6 +46,6 @@
 
 ## 截图
 
-[品牌选择](Screenshots/brands.png) · [比亚迪](Screenshots/ocean.png) · [奥迪](Screenshots/audi0.png) · [奔驰](Screenshots/benz0.png) · [宝马](Screenshots/bmw0.png) · [车库](Screenshots/garage.png) · [空调](Screenshots/climate.png) · [车况](Screenshots/status.png)
+[比亚迪](Screenshots/ocean.png) · [奥迪](Screenshots/audi0.png) · [奔驰](Screenshots/benz0.png) · [宝马](Screenshots/bmw0.png) · [车库](Screenshots/garage.png) · [空调](Screenshots/climate.png) · [车况](Screenshots/status.png)
 
 APK SHA-256 为 `7DC633ECD8EEE6D383697BB3D2EB7BE17A8BC136EB1C3CCF285F8559CC217F4B`。

@@ -8,9 +8,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 data class Garage(
-    val loaded:Boolean=false,val cars:List<Vehicle> = emptyList(),val selected:String?=null,
+    val saicIds:Set<String> = emptySet(),
+    val followBrand:Boolean=true,val loaded:Boolean=false,val cars:List<Vehicle> = emptyList(),val selected:String?=null,
     val busy:Cmd?=null,val saving:Boolean=false,val notice:String?=null
 ){
+    internal val desktopBrand get()=Desktop.forVehicle(current,followBrand,saicIds)
     val current get()=cars.firstOrNull { it.id==selected }
 }
 class GarageManager(app:Application): AndroidViewModel(app){
@@ -23,7 +25,29 @@ class GarageManager(app:Application): AndroidViewModel(app){
         val list=repo.cars.list()
         val id=list.find{it.id==preferred}?.id ?: list.firstOrNull()?.id
         repo.choose(id,list.find{it.id==id}?.brand)
-        data.value=data.value.copy(loaded=true,cars=list,selected=id)
+        data.value=data.value.copy(loaded=true,cars=list,selected=id,followBrand=repo.followBrand(),saicIds=repo.saicIds())
+        syncDesktop()
+    }
+    fun setAudiLabel(v:Vehicle,saic:Boolean)=write{
+        require(v.brand==Brand.AUDI)
+        repo.setSaic(v.id,saic)
+        data.value=data.value.copy(saicIds=repo.saicIds())
+        if(v.id==data.value.selected) syncDesktop()
+    }
+    fun setFollowBrand(on:Boolean)=write{
+        repo.followBrand(on)
+        data.value=data.value.copy(followBrand=on)
+        syncDesktop()
+    }
+    private suspend fun syncDesktop(){
+        val target=data.value.desktopBrand
+        try {
+            withContext(Dispatchers.IO){ Launcher.apply(getApplication<Application>(),target) }
+        } catch(e:CancellationException){ throw e }
+        catch(e:RuntimeException){
+            android.util.Log.w("AutoVerse","Launcher update failed",e)
+            inform("桌面图标更新失败，请在我的车库重试")
+        }
     }
     private fun write(cmd:Cmd?=null,done:()->Unit={},block:suspend ()->Unit) {
         if(data.value.saving)return
@@ -85,6 +109,7 @@ class GarageManager(app:Application): AndroidViewModel(app){
     fun select(v:Vehicle,done:()->Unit)=write(done=done){ refresh(v.id) }
     fun delete(v:Vehicle,done:()->Unit)=write(done=done){
         repo.cars.delete(v.id)
+        if(v.id in data.value.saicIds) repo.setSaic(v.id,false)
         refresh(data.value.selected)
         inform("已从本机车库移除")
     }

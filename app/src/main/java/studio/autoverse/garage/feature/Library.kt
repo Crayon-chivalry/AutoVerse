@@ -28,6 +28,7 @@ import coil.compose.AsyncImage
 
 @Composable fun Emblem(b:Brand,ink:Color=Ink){
     if(b==Brand.BYD) Txt("BYD",17,ink,FontWeight.Black,tracking=1.2f)
+    else if(b==Brand.XIAOMI) Txt("mi",20,White,Bold,Modifier.background(Color(0xFFFF6900),RoundedCornerShape(8.dp)).padding(horizontal=5.dp))
     else Canvas(Modifier.size(if(b==Brand.AUDI)49.dp else 27.dp,27.dp)){
         val h=size.height
         val stroke=Stroke(h*.065f)
@@ -52,9 +53,9 @@ import coil.compose.AsyncImage
         }
     }
 }
-val tints=listOf(Color(0xFFB2E3E4),Color(0xFFB5C4D8),Color(0xFFAECFF5),Color(0xFFE3D4CA))
+val tints=listOf(Color(0xFFB2E3E4),Color(0xFFB5C4D8),Color(0xFFAECFF5),Color(0xFFE3D4CA),Color(0xFFF2CBB7))
 
-fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else BrandRepository.all.first{it.brand==b}
+fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b==Brand.MERCEDES) BrandRepository.get("maybach") else BrandRepository.all.first{it.brand==b}
 
 @Composable fun Brands(adding:Boolean=false){
     val a=app
@@ -89,7 +90,7 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else Brand
                     Txt(b.title,12,Muted,Medium,lines=1)
                 }
             }
-            if(i<3)Gap(12)
+            if(i<Brand.entries.lastIndex)Gap(12)
         }
         Note()
     }
@@ -135,6 +136,20 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else Brand
             a.route("add")
         }
         Gap(16)
+        Panel(pad=14){
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Image(androidx.compose.ui.res.painterResource(a.g.desktopBrand.icon),null,Modifier.size(40.dp))
+                Gap(12)
+                Column(Modifier.weight(1f)){
+                    Txt("桌面图标和名称跟随品牌",15,Ink,Bold)
+                    Gap(3)
+                    Txt(androidx.compose.ui.res.stringResource(a.g.desktopBrand.label),13,Muted)
+                }
+                Switch(checked=a.g.followBrand,onCheckedChange=a.vm::setFollowBrand,enabled=!a.g.saving,
+                    modifier=Modifier.semantics{contentDescription="桌面图标和名称跟随品牌"})
+            }
+        }
+        Gap(13)
         if(a.g.cars.isEmpty())Panel{Txt("车库还是空的",19,Ink,Bold);Gap(8);Txt("选择品牌和车型后，车辆会自动保存在这里。",14,Muted)}
         a.g.cars.forEach{v->
             Panel(pad=14,run={a.vm.select(v){a.reset()}}){
@@ -147,6 +162,19 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else Brand
                     }
                     Tool(if(v.favorite)Icons.Outlined.Star else Icons.Outlined.StarOutline,
                         if(v.favorite)"取消收藏" else "收藏",if(v.favorite)Color(0xFFF49F0A) else Muted){a.vm.favorite(v)}
+                }
+                if(v.brand==Brand.AUDI && a.g.followBrand){
+                    Gap(8)
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        Txt("桌面名称",13,Muted)
+                        listOf(Desktop.AUDI,Desktop.AUDI_SAIC).forEach { option->
+                            val saic=option==Desktop.AUDI_SAIC
+                            val chosen=saic==(v.id in a.g.saicIds)
+                            FilterChip(selected=chosen,enabled=!a.g.saving,
+                                onClick={if(!chosen)a.vm.setAudiLabel(v,saic)},
+                                label={Txt(androidx.compose.ui.res.stringResource(option.label),13,if(chosen)Blue else Ink)})
+                        }
+                    }
                 }
                 Gap(8);Line()
                 Row(verticalAlignment=Alignment.CenterVertically){

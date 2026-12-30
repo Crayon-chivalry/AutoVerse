@@ -1,0 +1,16 @@
+<resources>
+    <string name="name_mark">AutoVerse</string>
+    <color name="bg_mark">#0A1833</color>
+    <string name="name_byd">比亚迪</string>
+    <color name="bg_byd">#064B62</color>
+    <string name="name_benz">梅赛德斯-奔驰</string>
+    <color name="bg_benz">#11151D</color>
+    <string name="name_bmw">My BMW</string>
+    <color name="bg_bmw">#10203A</color>
+    <string name="name_audi">一汽奥迪</string>
+    <color name="bg_audi">#202124</color>
+    <string name="name_xiaomi">小米汽车</string>
+    <color name="bg_xiaomi">#FF6400</color>
+    <string name="name_saic">上汽奥迪</string>
+    <color name="bg_saic">#F1F3F6</color>
+</resources>

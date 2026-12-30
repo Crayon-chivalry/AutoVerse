@@ -7,7 +7,7 @@ import kotlin.math.roundToInt
 
 enum class Brand(val cn:String,val title:String,val accent:Long) {
     BYD("比亚迪","BYD",0xFF067F91), MERCEDES("奔驰","Mercedes-Benz",0xFF18334C),
-    BMW("宝马","BMW",0xFF1252C2), AUDI("奥迪","Audi",0xFF242629)
+    BMW("宝马","BMW",0xFF1252C2), AUDI("奥迪","Audi",0xFF242629), XIAOMI("小米","Xiaomi EV",0xFF141723)
 }
 enum class Power(val label:String){ EV("纯电"), GAS("燃油"), PHEV("插电混动") }
 data class CarModel(
@@ -26,15 +26,17 @@ object BrandRepository {
         CarModel("bmw1",Brand.BMW,"X5","xDrive40Li","SUV",Power.GAS,0,860,9.6),
         CarModel("audi0",Brand.AUDI,"A6L","45 TFSI quattro","轿车",Power.GAS,0,1122,7.8,ventilated=false),
         CarModel("audi1",Brand.AUDI,"e-tron GT","quattro","轿跑",Power.EV,480,0,20.3,roof=false),
-        CarModel("ocean",Brand.BYD,"宋 PLUS EV","海洋系列","SUV",Power.EV,605,0,15.2)
+        CarModel("ocean",Brand.BYD,"宋 PLUS EV","海洋系列","SUV",Power.EV,605,0,15.2),
+        CarModel("maybach",Brand.MERCEDES,"迈巴赫 S 480","S 480 4MATIC","轿车",Power.GAS,0,496,10.6),
+        CarModel("su7",Brand.XIAOMI,"Xiaomi SU7","SU7","轿跑",Power.EV,542,0,14.1)
     )
     fun get(id:String)=all.first { it.id==id }
     fun create(model:CarModel):Vehicle {
         val n=all.indexOf(model)
         return Vehicle(modelId=model.id,nickname=if(model.id=="ocean")"汪汪警长" else model.name,
-            battery=if(model.electricKm>0) listOf(82,76,0,89,72,0,0,84,83)[n] else null,
-            fuel=if(model.gasKm>0) listOf(0,81,62,0,0,73,74,0,0)[n] else null,
-            mileage=listOf(12860,6923,18570,8651,5621,9218,12172,4832,6230)[n])
+            battery=if(model.electricKm>0) listOf(82,76,0,89,72,0,0,84,83,0,83)[n] else null,
+            fuel=if(model.gasKm>0) listOf(0,81,62,0,0,73,74,0,0,27,0)[n] else null,
+            mileage=listOf(12860,6923,18570,8651,5621,9218,12172,4832,6230,3462,987)[n],temp=if(model.id=="su7")25 else 23)
     }
 }
 

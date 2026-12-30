@@ -35,3 +35,10 @@ Use case: product-mockup. Deliver ONE panoramic 2:1 transparent PNG sprite sheet
 ## audi0_0.png 至 audi1_1.png
 
 Use case: product-mockup. Deliver ONE panoramic 2:1 transparent PNG sprite sheet for Android vehicle configurator, 2048 x 1024, an immaculate regular 2-column, 2-row grid. EXACTLY FOUR individual full car cutouts total, each centered in its own equal quadrant. Top row: a light metallic silver 2024 Audi A6L C8 executive sedan with chrome grille shown twice. Bottom row: a pale silver 2024 Audi e-tron GT low slung sporty electric coupe with black rims shown twice. In BOTH rows the LEFT quadrant shows the front three quarter view from a slightly low realistic perspective, front pointing LEFT towards viewer with ample side body visible, and RIGHT quadrant shows the identical vehicle in a precise side profile, nose to left. All four same large width, approximately 44% of canvas each. Every vehicle entirely visible, sharp and photorealistic, correct body proportions and alloy wheels. Tiny blank dark plates. Studio automotive advertising quality, softbox reflections, dark smoked windows, subtle dark contact shadow beneath tires fading into transparency. Generous transparent separation between cells, outside margins. Floating on genuine transparent canvas with no floor, no background, no grid lines, no labels, no captions, no watermarks.
+
+## 1.2 新增车型
+
+- `maybach` 对应黑色梅赛德斯-迈巴赫 S 480，带竖向镀铬格栅及银色轮毂。
+- `su7` 对应银色 Xiaomi SU7，带黑色全景车顶。
+
+两款车均为 AI 生成的透明背景图片，后缀 `_0` 表示左前侧视图，`_1` 表示左侧视图。

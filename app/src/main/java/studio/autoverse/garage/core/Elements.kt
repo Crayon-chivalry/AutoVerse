@@ -38,6 +38,7 @@ fun skin(b:Brand?)=when(b){
     Brand.BYD->Skin(bg=Color(0xFFF1F8F9),accent=Color(0xFF007C87),radius=22)
     Brand.MERCEDES->Skin(Color(0xFF07101C),Color(0xFF152333),White,Color(0xFFB1BFD2),Color(0xFF77C8FF),14,true)
     Brand.BMW->Skin(Color(0xFFF0F3F6),White,Color(0xFF101B2B),Color(0xFF536479),Color(0xFF1456CF),7)
+    Brand.XIAOMI->Skin(Color(0xFF0B0C10),Color(0xFF1E1F25),White,Color(0xFFAAABB2),Color(0xFF45CF91),14,true)
     Brand.AUDI->Skin(Color(0xFFF6F6F6),White,Color(0xFF131313),Color(0xFF606165),Color(0xFFB21130),2)
     else->Skin()
 }

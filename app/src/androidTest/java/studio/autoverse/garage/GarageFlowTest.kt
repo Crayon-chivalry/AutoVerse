@@ -47,12 +47,12 @@ class GarageFlowTest {
         waitFor(hasText("选择品牌"))
     }
     private fun checkHome(){
-        waitFor(hasText("更新",substring=true))
+        waitFor((hasText("更新",substring=true) or hasText("远程控车") or hasText("车内温度")))
         rule.onAllNodesWithContentDescription("我的车库").assertCountEquals(0)
         rule.onAllNodesWithContentDescription("车辆信息").assertCountEquals(0)
     }
     @Test fun catalogAndState(){
-        waitFor(hasText("选择品牌") or hasText("更新",substring=true))
+        waitFor(hasText("选择品牌") or (hasText("更新",substring=true) or hasText("远程控车") or hasText("车内温度")))
         if(!present(hasText("选择品牌"))) brands()
         screenshot("brands")
         for(b in Brand.entries){
@@ -75,7 +75,11 @@ class GarageFlowTest {
             if(b==Brand.BYD) {
                 rule.onNodeWithText("海洋").assertIsDisplayed().assertHasNoClickAction()
                 icon("空调与座椅")
-            } else text("空调与座椅")
+            } else when(b){
+                Brand.MERCEDES->text("空调设置")
+                Brand.XIAOMI->text("车内温度")
+                else->text("空调与座椅")
+            }
             waitFor(hasContentDescription("提高温度"))
             icon("提高温度")
             icon("提高风量")

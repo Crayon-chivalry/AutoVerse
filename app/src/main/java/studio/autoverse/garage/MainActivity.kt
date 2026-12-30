@@ -45,16 +45,10 @@ class MainActivity:ComponentActivity(){
         setContent { AutoVerse() }
     }
     @Suppress("DEPRECATION")
-    fun task(brand:Brand?){
-        val name=brand?.let{"AutoVerse · ${it.cn}"}?:"AutoVerse"
-        val color=brand?.let{Color(it.accent)}?:Ink
-        val icon=when(brand){
-            Brand.BYD->R.drawable.av_byd
-            Brand.MERCEDES->R.drawable.av_benz
-            Brand.BMW->R.drawable.av_bmw
-            Brand.AUDI->R.drawable.av_audi
-            null->R.drawable.av_mark
-        }
+    internal fun task(desktop:Desktop){
+        val name=getString(desktop.label)
+        val color=desktop.brand?.let{Color(it.accent)}?:Ink
+        val icon=desktop.icon
         setTaskDescription(if(Build.VERSION.SDK_INT>=33)
             TaskDescription.Builder().setLabel(name).setIcon(icon).setPrimaryColor(color.toArgb()).build()
             else if(Build.VERSION.SDK_INT>=28) TaskDescription(name,icon,color.toArgb())
@@ -91,11 +85,11 @@ val app @Composable get()=LocalSession.current
     val palette=skin(brand)
     val dark=palette.dark
     val host=LocalContext.current as MainActivity
-    LaunchedEffect(brand){host.task(brand)}
+    LaunchedEffect(g.desktopBrand){host.task(g.desktopBrand)}
     SideEffect{
         WindowCompat.getInsetsController(host.window,host.window.decorView).apply{
             isAppearanceLightStatusBars=!dark
-            isAppearanceLightNavigationBars=!palette.dark
+            isAppearanceLightNavigationBars=!palette.dark || (brand==Brand.MERCEDES && page==Page.HOME)
         }
     }
     val scheme=if(palette.dark)darkColorScheme(primary=palette.accent,surface=palette.panel,onSurface=palette.fg)
@@ -105,10 +99,12 @@ val app @Composable get()=LocalSession.current
             LocalContentColor provides palette.fg){
             val outer=if(page!=Page.HOME)palette.bg else when(brand){
                 Brand.BYD->Color(0xFF98D3EC)
+                Brand.MERCEDES->Color(0xFF1D2236)
+                Brand.XIAOMI->Color(0xFF070D24)
                 Brand.AUDI->Color(0xFFE9E9E9)
                 else->palette.bg
             }
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(outer,palette.bg))),contentAlignment=Alignment.TopCenter){
+            Box(Modifier.fillMaxSize().background(if(brand==Brand.MERCEDES && page==Page.HOME) Brush.verticalGradient(0f to outer,.025f to Color(0xFF22273D),.06f to Color(0xFF22273D),.96f to White,1f to White) else Brush.verticalGradient(listOf(outer,palette.bg))),contentAlignment=Alignment.TopCenter){
                 Box(Modifier.fillMaxSize().navigationBarsPadding().imePadding().displayCutoutPadding().statusBarsPadding()
                     .background(palette.bg),contentAlignment=Alignment.TopCenter){
                     NavHost(nav,startDestination=start,modifier=Modifier.widthIn(max=610.dp).fillMaxSize(),

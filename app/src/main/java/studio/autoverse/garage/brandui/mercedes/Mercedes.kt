@@ -24,68 +24,6 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import coil.compose.AsyncImage
 
-@Composable fun MercedesHomeScreen(){
-    val a=app
-    val v=a.v
-    Column(Modifier.fillMaxSize()){
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-            Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(sk.bg,Color(0xFF182F49),Color(0xFF385472),sk.bg)))){
-                Canvas(Modifier.matchParentSize()){
-                    drawOval(Brush.radialGradient(listOf(Color(0xFF94B5D6).copy(.42f),Color.Transparent),
-                        Offset(size.width*.54f,size.height*.68f),size.width*.62f),
-                        Offset(-size.width*.12f,size.height*.2f),Size(size.width*1.32f,size.height*.86f))
-                    drawLine(White.copy(.16f),Offset(0f,size.height*.69f),Offset(size.width,size.height*.69f))
-                }
-                Column(horizontalAlignment=Alignment.CenterHorizontally){
-                    Row(Modifier.fillMaxWidth().padding(start=19.dp,end=8.dp),verticalAlignment=Alignment.CenterVertically){
-                        Emblem(Brand.MERCEDES,White);Gap(10)
-                        Txt("Mercedes-Benz",17,White,mod=Modifier.weight(1f),family=FontFamily.Serif,lines=1)
-                        Tool(Icons.Outlined.NotificationsNone,"消息记录",White){a.go(Page.MESSAGES)}
-                    }
-                    Gap(17)
-                    Txt(v.nickname,31,White,lines=1,family=FontFamily.Serif)
-                    Txt(v.plate.ifBlank{v.model.trim},14,Color(0xFFCFDBE9))
-                    Gap(8);Showcase(.94f,White)
-                    Gap(12)
-                }
-            }
-            Column(Modifier.fillMaxWidth().padding(horizontal=19.dp)){
-                Row(Modifier.fillMaxWidth().clickable{a.go(Page.ENERGY)}.padding(vertical=10.dp),
-                    verticalAlignment=Alignment.CenterVertically){
-                    Column(Modifier.weight(1f)){
-                        Txt("${v.range} km",30,White,FontWeight.Light)
-                        Txt(v.energy,14,sk.dim)
-                    }
-                    Column(horizontalAlignment=Alignment.End){
-                        Txt("${v.mileage} km  ·  "+v.state(Cmd.ENGINE),13,White)
-                        Gap(4);Indicator()
-                    }
-                }
-                BatteryBar(v.battery?:v.fuel?:0);Gap(16);Warning()
-                Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                    Panel(Modifier.weight(1f),run={a.send(Cmd.LOCK)}){
-                        Glyph(if(v.locked)Icons.Outlined.Lock else Icons.Outlined.LockOpen,size=26,color=sk.accent)
-                        Gap(14);Txt(v.lockText,18,White,Medium)
-                        Txt("点击"+v.action(Cmd.LOCK),13,sk.dim)
-                    }
-                    Panel(Modifier.weight(1f),run={a.go(Page.CLIMATE)}){
-                        Glyph(Icons.Outlined.AcUnit,size=26,color=sk.accent)
-                        Gap(14);Txt("空调与座椅",17,White,Medium)
-                        Txt(v.acText,13,sk.dim)
-                    }
-                }
-                Gap(13)
-                Panel(pad=12){
-                    LinkRow(Page.STATUS,Icons.Outlined.VerifiedUser,if(v.warnings.isEmpty())"一切正常" else "请检查")
-                    Line();LinkRow(Page.CONTROL,Icons.Outlined.Tune,"门窗与动力")
-                    Line();LinkRow(Page.TRIPS,Icons.Outlined.Route,"${v.mileage} km")
-                }
-
-            }
-        }
-        BrandTabs(Brand.MERCEDES)
-    }
-}
 @Composable fun MercedesStatusScreen(){
     PageBody{
         Heading("车辆状态")
