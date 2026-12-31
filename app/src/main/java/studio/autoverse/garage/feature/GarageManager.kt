@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -13,6 +14,17 @@ data class Garage(
     val busy:Cmd?=null,val saving:Boolean=false,val notice:String?=null
 ){
     internal val desktopBrand get()=Desktop.forVehicle(current,followBrand,saicIds)
+    // Disambiguate identical names on selection screens without changing saved nicknames.
+    val displayNames:Map<String,String> by lazy {
+        val groups=cars.groupBy { it.nickname }
+        buildMap {
+            for ((name, group) in groups) {
+                group.sortedBy { it.id }.forEachIndexed { index, car ->
+                    put(car.id, if(group.size==1) name else name+" · "+(index+1))
+                }
+            }
+        }
+    }
     val current get()=cars.firstOrNull { it.id==selected }
 }
 class GarageManager(app:Application): AndroidViewModel(app){
@@ -20,11 +32,18 @@ class GarageManager(app:Application): AndroidViewModel(app){
     private val data=MutableStateFlow(Garage())
     val ui=data.asStateFlow()
     private var noticeJob:Job?=null
-    init { write { refresh(repo.last()) } }
+    init {
+        write { refresh(repo.last()) }
+        viewModelScope.launch {
+            GarageDb.widgetChanges.collect { if(it>0) GarageDb.writes.withLock {
+                data.value=data.value.copy(cars=BrandRepository.visible(repo.cars.list()))
+            } }
+        }
+    }
     private suspend fun refresh(preferred:String?) {
         val list=BrandRepository.visible(repo.cars.list())
         val id=list.find{it.id==preferred}?.id ?: list.firstOrNull()?.id
-        repo.choose(id,list.find{it.id==id}?.brand)
+        repo.choose(id)
         data.value=data.value.copy(loaded=true,cars=list,selected=id,location=id?.let{repo.location(it)}.orEmpty(),followBrand=repo.followBrand(),saicIds=repo.saicIds())
         syncDesktop()
     }
@@ -61,7 +80,16 @@ class GarageManager(app:Application): AndroidViewModel(app){
         data.value=data.value.copy(saving=true,busy=cmd,notice=null)
         viewModelScope.launch {
             var ok=false
-            try { block(); ok=true }
+            try {
+                GarageDb.writes.withLock {
+                    val previous=data.value.cars
+                    if(data.value.loaded && GarageDb.widgetChanges.value>0)
+                        data.value=data.value.copy(cars=BrandRepository.visible(repo.cars.list()))
+                    block()
+                    if(previous!=data.value.cars) GarageWidgets.refreshAsync(getApplication())
+                }
+                ok=true
+            }
             catch(e:CancellationException){throw e}
             catch(e:IllegalArgumentException){ inform(e.message?:"操作失败") }
             catch(e:Exception){ android.util.Log.e("AutoVerse","Storage",e)
@@ -75,17 +103,6 @@ class GarageManager(app:Application): AndroidViewModel(app){
         noticeJob?.cancel()
         data.value=data.value.copy(notice=text)
         noticeJob=viewModelScope.launch { delay(1900); data.value=data.value.copy(notice=null) }
-    }
-    fun enter(b:Brand,done:()->Unit)=write(done=done){
-        val last=repo.last(b)
-        val options=data.value.cars.filter{it.brand==b}
-        val existing=options.find{it.id==last}?:options.firstOrNull()
-        if(existing!=null) refresh(existing.id)
-        else {
-            val newCar=BrandRepository.create(defaultCar(b))
-            repo.cars.add(newCar)
-            refresh(newCar.id)
-        }
     }
     fun activate(c:Cmd,enabled:Boolean){
         val v=data.value.current?:return
@@ -124,7 +141,7 @@ class GarageManager(app:Application): AndroidViewModel(app){
         repo.cars.save(v)
         data.value=data.value.copy(cars=data.value.cars.map { if(it.id==v.id)v else it }.sortedByDescending{it.favorite})
     }
-    fun favorite(v:Vehicle)=write{update(v.copy(favorite=!v.favorite))}
+    fun favorite(v:Vehicle)=write{data.value.cars.find{it.id==v.id}?.let{update(it.copy(favorite=!it.favorite))}}
     fun angle()=write{data.value.current?.let {update(it.copy(side=!it.side))}}
     fun edit(name:String,plate:String,paint:Int,done:()->Unit)=write(done=done){
         val v=data.value.current?:return@write
@@ -133,7 +150,7 @@ class GarageManager(app:Application): AndroidViewModel(app){
     }
     fun send(cmd:Cmd,value:Int=0)=write(cmd){
         val v=data.value.current?:return@write
-        if(cmd !in listOf(Cmd.TEMP,Cmd.FAN,Cmd.AIR)) delay(550)
+        if(!v.aircraft && v.brand!=Brand.APOLLO && cmd !in listOf(Cmd.TEMP,Cmd.FAN,Cmd.AIR)) delay(550)
         val next=VehicleSimulator.apply(v,cmd,value)
         update(next)
         if(cmd !in listOf(Cmd.TEMP,Cmd.FAN,Cmd.AIR))

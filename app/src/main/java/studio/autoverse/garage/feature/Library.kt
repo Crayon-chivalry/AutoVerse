@@ -28,6 +28,7 @@ import coil.compose.AsyncImage
 
 @Composable fun Emblem(b:Brand,ink:Color=Ink){
     if(b==Brand.BYD) Txt("BYD",17,ink,FontWeight.Black,tracking=1.2f)
+    else if(b==Brand.APOLLO || b==Brand.AIR) Image(androidx.compose.ui.res.painterResource(if(b==Brand.AIR) R.drawable.av_air else R.drawable.av_apollo),null,Modifier.size(31.dp))
     else if(b==Brand.CHERY) Image(androidx.compose.ui.res.painterResource(R.drawable.av_chery),null,Modifier.size(31.dp))
     else if(b==Brand.XIAOMI) Txt("mi",20,White,Bold,Modifier.background(Color(0xFFFF6900),RoundedCornerShape(8.dp)).padding(horizontal=5.dp))
     else Canvas(Modifier.size(if(b==Brand.AUDI)49.dp else 27.dp,27.dp)){
@@ -54,28 +55,21 @@ import coil.compose.AsyncImage
         }
     }
 }
-val tints=listOf(Color(0xFFB2E3E4),Color(0xFFB5C4D8),Color(0xFFAECFF5),Color(0xFFE3D4CA),Color(0xFFF2CBB7),Color(0xFFE2DFEF))
+val tints=listOf(Color(0xFFB2E3E4),Color(0xFFB5C4D8),Color(0xFFAECFF5),Color(0xFFE3D4CA),Color(0xFFF2CBB7),Color(0xFFE2DFEF),Color(0xffffb489),Color(0xff84caed))
 
 fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b==Brand.MERCEDES) BrandRepository.get("maybach") else BrandRepository.all.first{it.brand==b}
 
-@Composable fun Brands(adding:Boolean=false){
+@Composable fun Brands(){
     val a=app
     PageBody {
-        Row(Modifier.fillMaxWidth().height(65.dp),verticalAlignment=Alignment.CenterVertically){
-            if(adding)Tool(Icons.AutoMirrored.Outlined.ArrowBack,"返回"){a.back()}
-            Image(androidx.compose.ui.res.painterResource(R.drawable.av_mark),null,Modifier.size(31.dp))
-            Gap(9);Txt("AutoVerse",20,Ink,Bold,Modifier.weight(1f),1,tracking=-.6f)
-            if(!adding)Tool(Icons.Outlined.Garage,"我的车库"){a.go(Page.GARAGE)}
-        }
-        Gap(12);Txt(if(adding)"添加车辆" else "选择品牌",31,Ink,Bold)
-        Gap(4);Txt(if(adding)"选择品牌后挑选车型" else "轻触品牌进入爱车首页",14,Muted)
-        Gap(22)
+        Heading("选择品牌")
+        Gap(10)
         Brand.entries.forEachIndexed { i,b->
             val m=defaultCar(b)
             val tint=tints[i]
             Box(Modifier.fillMaxWidth().heightIn(min=126.dp).clip(RoundedCornerShape(21.dp))
                 .background(Brush.linearGradient(listOf(White,tint.copy(.72f))))
-                .clickable{if(adding)a.route("models/"+b.name) else a.vm.enter(b){a.reset()}}){
+                .clickable{a.route("models/"+b.name)}){
                 Canvas(Modifier.matchParentSize()){
                     val c=Offset(size.width*.79f,size.height*1.14f)
                     drawCircle(White.copy(.24f),size.height*1.27f,c)
@@ -99,19 +93,19 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b=
 @Composable fun Models(b:Brand){
     val a=app
     PageBody{
-        Heading("选择车型"){Emblem(b)}
+        Heading(if(b==Brand.AIR)"选择机型" else "选择车型"){Emblem(b)}
         Gap(6)
         BrandRepository.all.filter{it.brand==b}.forEach{m->
-            Panel(pad=0,run={a.vm.add(m){a.reset()}}){
+            Panel(pad=0,run={a.vm.add(m){a.showPicker()}}){
                 Column(Modifier.background(Brush.verticalGradient(listOf(tints[b.ordinal].copy(.64f),White))).padding(18.dp)){
                     Row(verticalAlignment=Alignment.CenterVertically){
                         Txt(m.name,23,Ink,Bold,Modifier.weight(1f))
-                        Txt(m.power.label,13,Color(b.accent),Medium,Modifier.background(White.copy(.85f),CircleShape).padding(horizontal=12.dp,vertical=5.dp))
+                        Txt(if(b==Brand.AIR)"航空" else m.power.label,13,if(b==Brand.AIR||b==Brand.APOLLO) Ink else Color(b.accent),Medium,Modifier.background(White.copy(.85f),CircleShape).padding(horizontal=12.dp,vertical=5.dp))
                     }
                     Txt("${m.year?.let { "$it 款  ·  " }.orEmpty()}${m.trim}  ·  ${m.body}",13,Muted)
                     CarImage(m,Modifier.align(Alignment.CenterHorizontally).fillMaxWidth(.93f).aspectRatio(2f))
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                        Txt("${m.electricKm+m.gasKm} km 满续航",12,Muted,mod=Modifier.weight(1f))
+                        Txt(if(b==Brand.AIR)"单座 · 双视角" else "${m.electricKm+m.gasKm} km 满续航",12,Muted,mod=Modifier.weight(1f))
                         Txt("加入车库",14,Blue,Bold);Gap(5);Glyph(Icons.AutoMirrored.Outlined.ArrowForward,size=18,color=Blue)
                     }
                 }
@@ -128,7 +122,7 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b=
         text={Txt("将同时删除「${target.nickname}」的本地设置和记录，无法撤销。")},
         dismissButton={TextButton(onClick={deleting=null}){Txt("取消")}},
         confirmButton={TextButton(onClick={
-            a.vm.delete(target){deleting=null;if(a.g.cars.size==1)a.reset(Page.BRANDS)}
+            a.vm.delete(target){deleting=null;if(a.g.cars.size==1)a.showPicker()}
         }){Txt("确认移除",color=Color(0xFFC22436))}})
     PageBody{
         Heading("我的车库"){Txt("${a.g.cars.size} 辆",14,Muted)}
@@ -153,11 +147,11 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b=
         Gap(13)
         if(a.g.cars.isEmpty())Panel{Txt("车库还是空的",19,Ink,Bold);Gap(8);Txt("选择品牌和车型后，车辆会自动保存在这里。",14,Muted)}
         a.g.cars.forEach{v->
-            Panel(pad=14,run={a.vm.select(v){a.reset()}}){
+            Panel(pad=14,run={a.openVehicle(v)}){
                 Row(verticalAlignment=Alignment.CenterVertically){
                     CarImage(v.model,Modifier.fillMaxWidth(.4f).aspectRatio(2f),v.paint,v.side);Gap(8)
                     Column(Modifier.weight(1f)){
-                        Txt(v.nickname,19,Ink,Bold,lines=1)
+                        Txt(a.g.displayNames.getValue(v.id),19,Ink,Bold,lines=1)
                         Txt(v.brand.cn+" · "+v.model.name,13,Muted)
                         if(v.plate.isNotBlank())Txt(v.plate,13,Muted)
                     }
@@ -180,7 +174,7 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b=
                 Gap(8);Line()
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Txt(if(a.g.selected==v.id)"当前车辆" else "切换车辆",14,Blue,Bold)
-                    Gap(12);Txt("${v.range} km · ${v.lockText}",13,Muted,mod=Modifier.weight(1f))
+                    Gap(12);Txt(if(v.aircraft)v.viewLabel else "${v.range} km · ${v.lockText}",13,Muted,mod=Modifier.weight(1f))
                     Tool(Icons.Outlined.Edit,"编辑车辆",Muted){a.vm.select(v){a.go(Page.INFO)}}
                     Tool(Icons.Outlined.DeleteOutline,"移除车辆",Muted){deleting=v.id}
                 }
@@ -199,12 +193,12 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b=
     var plate by rememberSaveable{mutableStateOf(v.plate)}
     var paint by rememberSaveable{mutableIntStateOf(v.paint)}
     PageBody{
-        Heading("车辆信息")
+        Heading(if(v.aircraft)"飞机信息" else "车辆信息")
         CarImage(v.model,Modifier.fillMaxWidth().aspectRatio(2f),paint,v.side)
         Panel{
             Txt(v.brand.cn+" "+v.model.name,20,sk.fg,Bold)
-            Txt("${v.model.year?.let { "$it 款 · " }.orEmpty()}${v.model.trim} · ${v.model.power.label}",13,sk.dim)
-            Gap(18);Txt("车身颜色 · "+paints[paint],14,sk.dim)
+            Txt(if(v.aircraft)"Lightning II · 单座战斗机" else "${v.model.year?.let { "$it 款 · " }.orEmpty()}${v.model.trim} · ${v.model.power.label}",13,sk.dim)
+            Gap(18);Txt((if(v.aircraft)"机身涂装 · " else "车身颜色 · ")+paints[paint],14,sk.dim)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
                 listOf(0xFFE2E4E6,0xFF78B4EB,0xFFE2B57E,0xFFE35C64,0xFF535D71).forEachIndexed{i,c->
                     Box(Modifier.size(48.dp).clip(CircleShape).clickable{paint=i}.semantics{contentDescription=paints[i]}.padding(6.dp)
@@ -214,7 +208,7 @@ fun defaultCar(b:Brand)=if(b==Brand.BYD) BrandRepository.get("ocean") else if(b=
             Gap(8)
             OutlinedTextField(name,{name=it.take(16)},Modifier.fillMaxWidth(),singleLine=true,label={Text("自定义名称")})
             Gap(10)
-            OutlinedTextField(plate,{plate=it.take(12)},Modifier.fillMaxWidth(),singleLine=true,label={Text("车牌号码（选填）")})
+            OutlinedTextField(plate,{plate=it.take(12)},Modifier.fillMaxWidth(),singleLine=true,label={Text(if(v.aircraft)"机号（选填）" else "车牌号码（选填）")})
         }
         Gap(16)
         Action("保存设置"){

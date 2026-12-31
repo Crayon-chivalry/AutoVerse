@@ -5,7 +5,7 @@ import org.junit.Test
 
 class LauncherTest {
     @Test fun everyTransitionKeepsOneReachableLauncher() {
-        assertEquals(8,Desktop.entries.map { it.aliasName() }.distinct().size)
+        assertEquals(10,Desktop.entries.map { it.aliasName() }.distinct().size)
         for (from in Desktop.entries) for (to in Desktop.entries) {
             val current = mutableListOf(from)
             for ((brand,on) in Launcher.plan(current,to)) {

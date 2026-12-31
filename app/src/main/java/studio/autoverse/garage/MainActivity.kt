@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
@@ -39,8 +38,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
 class MainActivity:ComponentActivity(){
+    internal var widgetRequest by mutableStateOf<Int?>(null)
+    override fun onNewIntent(intent:android.content.Intent){
+        super.onNewIntent(intent)
+        widgetRequest=GarageWidgets.requestId(intent)
+    }
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
+        if(savedInstanceState==null) widgetRequest=GarageWidgets.requestId(intent)
         enableEdgeToEdge()
         setContent { AutoVerse() }
     }
@@ -57,7 +62,7 @@ class MainActivity:ComponentActivity(){
 }
 
 enum class Page(val title:String){
-    BRANDS("选择品牌"), GARAGE("我的车库"), HOME("车辆"), STATUS("车辆状态"), CONTROL("车辆控制"),
+    PICKER("我的车辆"), GARAGE("我的车库"), HOME("车辆"), STATUS("车辆状态"), CONTROL("车辆控制"),
     CLIMATE("空调与座椅"), TIRES("轮胎压力"), TRIPS("行驶数据"), INFO("车辆信息"),
     MESSAGES("消息记录"), ENERGY("能源管理")
 }
@@ -65,8 +70,13 @@ class Session(val g:Garage,val vm:GarageManager,val nav:NavHostController){
     val v get()=requireNotNull(g.current)
     fun go(p:Page)=route(p.name)
     fun route(s:String) { if(!g.saving) nav.navigate(s){launchSingleTop=true} }
-    fun reset(p:Page=Page.HOME){
-        nav.navigate(p.name){popUpTo(nav.graph.id){inclusive=true};launchSingleTop=true}
+    fun showPicker() {
+        nav.popBackStack(Page.PICKER.name,false)
+    }
+    fun openVehicle(vehicle:Vehicle) {
+        vm.select(vehicle) {
+            nav.navigate(Page.HOME.name) { popUpTo(Page.PICKER.name); launchSingleTop=true }
+        }
     }
     fun back(){if(nav.previousBackStackEntry!=null) nav.popBackStack()}
     fun send(c:Cmd,value:Int=0)=vm.send(c,value)
@@ -78,13 +88,23 @@ val app @Composable get()=LocalSession.current
     if(!g.loaded){ Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ CircularProgressIndicator() };return }
     val nav=rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
-    val start=rememberSaveable{if(g.current==null)Page.BRANDS.name else Page.HOME.name}
+    val start=Page.PICKER.name
     val route=entry?.destination?.route?:start
     val page=Page.entries.find{it.name==route}
-    val brand=g.current?.brand?.takeIf { page!=null && page!=Page.GARAGE && page!=Page.BRANDS }
+    val brand=g.current?.brand?.takeIf { page!=null && page!=Page.GARAGE && page!=Page.PICKER }
     val palette=skin(brand)
     val dark=palette.dark
     val host=LocalContext.current as MainActivity
+    LaunchedEffect(host.widgetRequest,g.saving,entry!=null){
+        val widgetId=host.widgetRequest
+        if(widgetId!=null && !g.saving && entry!=null){
+            host.widgetRequest=null
+            val id=GarageWidgets.bound(host,widgetId)
+            val car=g.cars.firstOrNull{it.id==id}
+            if(car==null)nav.popBackStack(Page.PICKER.name,false)
+            else Session(g,vm,nav).openVehicle(car)
+        }
+    }
     LaunchedEffect(g.desktopBrand){host.task(g.desktopBrand)}
     SideEffect{
         WindowCompat.getInsetsController(host.window,host.window.decorView).apply{
@@ -113,19 +133,17 @@ val app @Composable get()=LocalSession.current
                         exitTransition={fadeOut(tween(130))},
                         popEnterTransition={fadeIn(tween(160))},
                         popExitTransition={slideOutHorizontally(tween(180)){it/6}+fadeOut(tween(130))}){
-                        composable(Page.BRANDS.name){Brands()}
-                        composable("add"){Brands(true)}
+                        composable(Page.PICKER.name){VehiclePicker()}
+                        composable("add"){Brands()}
                         composable("models/{brand}"){ Models(Brand.valueOf(it.arguments!!.getString("brand")!!)) }
                         composable(Page.GARAGE.name){GarageScreen()}
-                        Page.entries.filterNot{it==Page.BRANDS || it==Page.GARAGE}.forEach{p->
+                        Page.entries.filterNot{it==Page.PICKER || it==Page.GARAGE}.forEach{p->
                             composable(p.name){
                                 val car=app.g.current
                                 if(car!=null) key(car.id){
-                                    val session=app
-                                    if(p==Page.HOME)androidx.activity.compose.BackHandler { session.reset(Page.BRANDS) }
                                     BrandUIRegistry(p,car.brand)
                                 }
-                                else LaunchedEffect(Unit){if(nav.currentDestination?.route==p.name) nav.navigate(Page.BRANDS.name){ popUpTo(nav.graph.id){inclusive=true} }}
+                                else LaunchedEffect(Unit){if(nav.currentDestination?.route==p.name) nav.popBackStack(Page.PICKER.name,false)}
                             }
                         }
                     }

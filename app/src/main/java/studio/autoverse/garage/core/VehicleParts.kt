@@ -70,7 +70,7 @@ fun Vehicle.state(c:Cmd)=when(c){
         Brand.BYD -> "更新于 $stamp"
         Brand.MERCEDES -> "更新于 "+clock(v.updated,"MM/dd  HH:mm")
         Brand.BMW -> "上次更新  "+clock(v.updated,"MM/dd  HH:mm")
-        Brand.CHERY,Brand.XIAOMI,Brand.AUDI -> "$stamp 更新"
+        Brand.APOLLO,Brand.AIR,Brand.CHERY,Brand.XIAOMI,Brand.AUDI -> "$stamp 更新"
     }
     Txt(label,12,tint)
 }

@@ -19,7 +19,7 @@ class LauncherDeviceTest {
         fun active()=pm.queryIntentActivities(intent,0).single()
         val original=active().activityInfo.name
         val initial=Desktop.entries.first { ctx.packageName+it.aliasName()==original }
-        val bmp=Bitmap.createBitmap(1280,570,Bitmap.Config.ARGB_8888)
+        val bmp=Bitmap.createBitmap(1600,570,Bitmap.Config.ARGB_8888)
         val canvas=Canvas(bmp)
         canvas.drawColor(Color.rgb(240,243,248))
         val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -32,8 +32,8 @@ class LauncherDeviceTest {
                 assertEquals(ctx.packageName+brand.aliasName(),entry.activityInfo.name)
                 val title=entry.loadLabel(pm).toString()
                 assertEquals(ctx.getString(brand.label),title)
-                val x=160+(i%4)*320
-                val y=118+(i/4)*278
+                val x=160+(i%5)*320
+                val y=118+(i/5)*278
                 entry.loadIcon(pm).apply {
                     setBounds(x-80,y-80,x+80,y+80)
                     draw(canvas)

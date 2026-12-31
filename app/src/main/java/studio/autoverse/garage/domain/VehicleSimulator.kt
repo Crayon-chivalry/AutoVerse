@@ -11,6 +11,15 @@ fun clock(at:Long, pattern:String="MM/dd  HH:mm"):String =
 object VehicleSimulator {
     fun apply(v:Vehicle,cmd:Cmd,value:Int=0,now:Long=System.currentTimeMillis()):Vehicle = with(v) {
         require(supports(cmd)) { "当前车型不支持此功能" }
+        if(aircraft && cmd in listOf(Cmd.ENGINE,Cmd.DOOR,Cmd.FRONT)){
+            // The aircraft shares the garage record. Door and front light store canopy and lighting.
+            val changed=when(cmd){
+                Cmd.ENGINE->{ require(!door || engine){"请先关闭舱盖"}; copy(engine=!engine) }
+                Cmd.DOOR->{ require(!engine || door){"请先关闭引擎"}; copy(door=!door) }
+                else->copy(fogFront=!fogFront)
+            }
+            return changed.copy(updated=now,log=("${clock(now)}|${action(cmd)}\n"+log).trim().lines().take(40).joinToString("\n"))
+        }
         val next=when(cmd) {
             Cmd.LOCK->{
                 require(locked || (!door && !trunk && !engine)) { "请先关好车门、后备箱并关闭动力" }

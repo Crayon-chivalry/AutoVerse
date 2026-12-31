@@ -19,7 +19,16 @@ interface Vehicles {
     suspend fun delete(id:String)
 }
 @Database(entities=[Vehicle::class],version=1,exportSchema=false)
-abstract class GarageDb: RoomDatabase() { abstract fun vehicles():Vehicles }
+abstract class GarageDb: RoomDatabase() {
+    abstract fun vehicles():Vehicles
+    companion object {
+        private var database:GarageDb?=null
+        @Synchronized fun open(context:Context)=database ?: Room.databaseBuilder(
+            context.applicationContext,GarageDb::class.java,"vehicles.db").build().also{ database=it }
+        val writes=kotlinx.coroutines.sync.Mutex()
+        val widgetChanges=kotlinx.coroutines.flow.MutableStateFlow(0L)
+    }
+}
 private val Context.selection by preferencesDataStore(name="garage")
 class VehicleRepository(private val context:Context) {
     private fun locationKey(id:String)=stringPreferencesKey("location_"+id)
@@ -41,11 +50,10 @@ class VehicleRepository(private val context:Context) {
     suspend fun followBrand()=context.selection.data.first()[follow] ?: true
     suspend fun followBrand(on:Boolean){ context.selection.edit { it[follow]=on } }
     private val selected=stringPreferencesKey("last_vehicle")
-    private val db=Room.databaseBuilder(context,GarageDb::class.java,"vehicles.db").build()
+    private val db=GarageDb.open(context)
     val cars=db.vehicles()
     suspend fun last()=context.selection.data.first()[selected]
-    suspend fun last(b:Brand)=context.selection.data.first()[stringPreferencesKey(b.name)]
-    suspend fun choose(id:String?,brand:Brand?) {
-        context.selection.edit { if(id==null) it.remove(selected) else { it[selected]=id; if(brand!=null) it[stringPreferencesKey(brand.name)]=id } }
+    suspend fun choose(id:String?) {
+        context.selection.edit { if(id==null) it.remove(selected) else it[selected]=id }
     }
 }

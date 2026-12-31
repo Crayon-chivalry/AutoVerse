@@ -14,7 +14,9 @@ internal enum class Desktop(val brand:Brand?,val label:Int,val icon:Int) {
     AUDI(Brand.AUDI,R.string.name_audi,R.drawable.av_audi),
     AUDI_SAIC(Brand.AUDI,R.string.name_saic,R.drawable.av_saic),
     CHERY(Brand.CHERY,R.string.name_chery,R.drawable.av_chery),
-    XIAOMI(Brand.XIAOMI,R.string.name_xiaomi,R.drawable.av_xiaomi);
+    XIAOMI(Brand.XIAOMI,R.string.name_xiaomi,R.drawable.av_xiaomi),
+    APOLLO(Brand.APOLLO,R.string.name_apollo,R.drawable.av_apollo),
+    AIR(Brand.AIR,R.string.name_air,R.drawable.av_air);
 
     fun aliasName() = ".launcher." + name
 
@@ -28,6 +30,8 @@ internal enum class Desktop(val brand:Brand?,val label:Int,val icon:Int) {
                 Brand.AUDI -> if(car.id in saic) AUDI_SAIC else AUDI
                 Brand.CHERY -> CHERY
                 Brand.XIAOMI -> XIAOMI
+                Brand.APOLLO -> APOLLO
+                Brand.AIR -> AIR
             }
         }
     }

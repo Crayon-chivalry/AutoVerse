@@ -29,6 +29,8 @@ import coil.compose.AsyncImage
             Brand.BYD->when(p){Page.HOME->BYDHomeScreen();Page.STATUS->BYDStatusScreen();Page.CONTROL->BYDControlScreen();else->BYDAirConditionScreen()}
             Brand.MERCEDES->when(p){Page.HOME->MercedesHomeScreen();Page.STATUS->MercedesStatusScreen();Page.CONTROL->MercedesControlScreen();else->MercedesAirConditionScreen()}
             Brand.BMW->when(p){Page.HOME->BMWHomeScreen();Page.STATUS->BMWStatusScreen();Page.CONTROL->BMWControlScreen();else->BMWAirConditionScreen()}
+            Brand.APOLLO->ApolloHome()
+            Brand.AIR->FlightGallery()
             Brand.CHERY->when(p){Page.HOME->CheryHome();Page.STATUS->CheryStatus();Page.CONTROL->BYDControlScreen();else->CheryAir()}
             Brand.XIAOMI->when(p){Page.HOME->XiaomiHomeScreen();Page.STATUS->MercedesStatusScreen();Page.CONTROL->MercedesControlScreen();else->MercedesAirConditionScreen()}
             Brand.AUDI->when(p){Page.HOME->AudiHomeScreen();Page.STATUS->AudiStatusScreen();Page.CONTROL->AudiControlScreen();else->AudiAirConditionScreen()}

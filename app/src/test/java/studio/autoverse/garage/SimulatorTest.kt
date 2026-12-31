@@ -6,15 +6,15 @@ import org.junit.Test
 class SimulatorTest {
     private val han=BrandRepository.create(BrandRepository.all.first())
     private fun Vehicle.doIt(c:Cmd,n:Int=0)=VehicleSimulator.apply(this,c,n)
-    @Test fun catalogHasFourteenModelsAcrossSixBrands(){
-        assertEquals(14,BrandRepository.all.map{it.id}.distinct().size)
+    @Test fun catalogIncludesCarsAndAircraft(){
+        assertEquals(16,BrandRepository.all.map{it.id}.distinct().size)
         Brand.entries.forEach{b->assertTrue(BrandRepository.all.count{it.brand==b}>=1)}
     }
     @Test fun retiredIdsAreHiddenBeforeResolvingModel(){
         val old=listOf("benz0","benz1","audi1").map{han.copy(modelId=it)}
         assertEquals(listOf(han),BrandRepository.visible(old+han))
         assertTrue(BrandRepository.visible(old).isEmpty())
-        assertEquals(6,Brand.entries.size)
+        assertEquals(8,Brand.entries.size)
         assertEquals("E 300 L",BrandRepository.get("e300l").name)
         val pro=BrandRepository.create(defaultCar(Brand.CHERY))
         assertEquals("arrizoPro",pro.modelId)
@@ -64,5 +64,20 @@ class SimulatorTest {
         assertThrows(IllegalArgumentException::class.java){han.copy(battery=0).doIt(Cmd.DRIVE)}
         assertEquals(100,han.doIt(Cmd.CHARGE).battery)
         assertEquals(0,han.doIt(Cmd.VENT).doIt(Cmd.WINDOW).windows)
+    }
+
+    @Test fun airControls() {
+        val jet=BrandRepository.create(BrandRepository.get("f35"))
+        val run=jet.doIt(Cmd.ENGINE)
+        assertTrue(run.engine)
+        assertThrows(IllegalArgumentException::class.java){run.doIt(Cmd.DOOR)}
+        val open=run.doIt(Cmd.ENGINE).doIt(Cmd.DOOR)
+        assertTrue(open.door)
+        assertThrows(IllegalArgumentException::class.java){open.doIt(Cmd.ENGINE)}
+        assertTrue(open.doIt(Cmd.FRONT).fogFront)
+    }
+    @Test fun carAndAircraftKeysAreDifferent() {
+        assertEquals(listOf(Cmd.LOCK,Cmd.AC,Cmd.FLASH,Cmd.HORN),(0..3).map{GarageWidgets.command(false,it)})
+        assertEquals(listOf(Cmd.ENGINE,Cmd.DOOR,Cmd.FRONT,null),(0..3).map{GarageWidgets.command(true,it)})
     }
 }

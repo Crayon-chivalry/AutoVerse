@@ -59,3 +59,14 @@ Use case: product-mockup. Deliver ONE panoramic 2:1 transparent PNG sprite sheet
 奇瑞的地图为本地矢量图 `app/src/main/res/drawable/chery_street.xml`。远山、渐变背景及控车图标由 Compose 绘制。
 
 艾瑞泽8 PRO 的年款及六边形格栅以提供的 2027 款车型图为依据。霍希参考了[奥迪中国 A8L Horch 创始人版](https://www.audichina.cn/zh/models/a/a8/a8l_horch.html)及实车照片，重点调整了竖向镀铬格栅、银色后视镜和抛光轮毂。未确认年款的车型不显示年份。
+
+## 1.5 E 300 L
+
+根据提供的两张参考图重新生成前侧和正侧素材。使用黑色长轴距车身、引擎盖立标、横向镀铬格栅、银色双辐轮毂和无字黑色前牌。图片用于界面展示，细节可能与实车有差异。
+
+## 1.6 新增展厅
+
+- `evo` 为橙黑配色的 Apollo Project EVO，带交叉灯带与尾部翼片。
+- `f35` 为灰色 F-35A，带金色座舱盖。机型名称参考 [F-35 Lightning II](https://www.f35.com/en-us/products/f-35.html)。
+
+两组素材均为 AI 生成的透明背景双视角图，前侧和侧面分别对应文件后缀 _0 和 _1。表盘数据为本地示例值，图片和数据均不作为真实规格依据。

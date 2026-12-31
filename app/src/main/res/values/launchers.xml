@@ -15,4 +15,8 @@
     <color name="bg_saic">#F1F3F6</color>
     <string name="name_chery">奇瑞汽车</string>
     <color name="bg_chery">#C30D23</color>
+    <string name="name_apollo">Apollo EVO</string>
+    <color name="bg_apollo">#171312</color>
+    <string name="name_air">F-35</string>
+    <color name="bg_air">#081C2D</color>
 </resources>

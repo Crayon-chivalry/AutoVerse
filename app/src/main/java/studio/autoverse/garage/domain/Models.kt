@@ -8,7 +8,8 @@ import kotlin.math.roundToInt
 enum class Brand(val cn:String,val title:String,val accent:Long) {
     BYD("比亚迪","BYD",0xFF067F91), MERCEDES("奔驰","Mercedes-Benz",0xFF18334C),
     BMW("宝马","BMW",0xFF1252C2), AUDI("奥迪","Audi",0xFF242629), XIAOMI("小米","Xiaomi EV",0xFF141723),
-    CHERY("奇瑞汽车","CHERY",0xFF409ED3)
+    CHERY("奇瑞汽车","CHERY",0xFF409ED3),
+    APOLLO("阿波罗","APOLLO",0xFFFF6726), AIR("战斗机","AVIATION",0xFF61DEFF)
 }
 enum class Power(val label:String){ EV("纯电"), GAS("燃油"), PHEV("插电混动") }
 data class CarModel(
@@ -32,7 +33,9 @@ object BrandRepository {
         CarModel("horch",Brand.AUDI,"A8L 霍希","Horch 创始人版","轿车",Power.GAS,0,910,9.4),
         CarModel("rs7",Brand.AUDI,"RS 7","Sportback quattro","轿跑",Power.GAS,0,763,11.9),
         CarModel("arrizoPro",Brand.CHERY,"艾瑞泽8 PRO","PRO","轿车",Power.GAS,0,869,7.3,year=2027),
-        CarModel("arrizo",Brand.CHERY,"艾瑞泽8","1.6T","轿车",Power.GAS,0,881,7.0)
+        CarModel("arrizo",Brand.CHERY,"艾瑞泽8","1.6T","轿车",Power.GAS,0,881,7.0),
+        CarModel("evo",Brand.APOLLO,"Project EVO","Apollo","超级跑车",Power.GAS,0,485,22.0,roof=false),
+        CarModel("f35",Brand.AIR,"F-35A","Lightning II","战斗机",Power.GAS,0,1800,520.0,roof=false,ventilated=false)
     )
     fun get(id:String)=all.first { it.id==id }
     fun create(model:CarModel):Vehicle {
@@ -51,6 +54,8 @@ object BrandRepository {
             "rs7" -> 68 to 3551
             "arrizoPro" -> 45 to 4583
             "arrizo" -> 53 to 3096
+            "evo" -> 78 to 1248
+            "f35" -> 92 to 0
             else -> error("Missing defaults for "+model.id)
         }
         return Vehicle(modelId=model.id,nickname=if(model.id=="ocean")"汪汪警长" else model.name,
@@ -82,6 +87,8 @@ data class Vehicle(
     val brand get()=model.brand
     val range get()=((model.electricKm*(battery?:0)+model.gasKm*(fuel?:0))/100.0).roundToInt()
     val energy get()=listOfNotNull(battery?.let{"电量 $it%"},fuel?.let{"燃油 $it%"}).joinToString("   ")
+    val aircraft get()=brand==Brand.AIR
+    val viewLabel get()=if(side)"侧视图" else "前侧视图"
     val lockText get()=if(locked) "已锁车" else "未锁车"
     val windowText get()=listOf("已关闭","透气中","已打开")[windows]
     val acText get()=if(ac) "$temp°C · $fan 档" else "已关闭"
@@ -107,10 +114,12 @@ fun Vehicle.supports(cmd:Cmd)=when(cmd){
     else->true
 }
 fun Vehicle.action(cmd:Cmd)=when(cmd){
+    Cmd.DOOR->if(aircraft){if(door)"关闭舱盖" else "打开舱盖"}else cmd.title
+    Cmd.FRONT->if(aircraft){if(fogFront)"关闭航灯" else "打开航灯"}else cmd.title
     Cmd.LOCK->if(locked)"解锁" else "锁车"
     Cmd.WINDOW->if(windows==0)"开窗" else "关窗"
     Cmd.VENT->if(windows==1)"关闭透气" else "车窗透气"
-    Cmd.ENGINE->if(engine)"关闭动力" else "启动动力"
+    Cmd.ENGINE->if(aircraft){if(engine)"关闭引擎" else "启动引擎"}else if(engine)"关闭动力" else "启动动力"
     Cmd.AC->if(ac)"关闭空调" else "开启空调"
     Cmd.TIRE->if(lowTire)"恢复正常胎压" else "测试低胎压提醒"
     Cmd.REFUEL->"加满燃油"
